@@ -255,8 +255,11 @@ class GPUClusterlessDecoder(base.Decoder):
                 eg = int(data[1])
                 pos = data[2]
                 bin_idx = self._pos_bin_struct.get_bin(pos)
-                self._firing_rate_gpu[eg][bin_idx] += 1
-                # Keep host copy in sync (needed for save)
+                if _CUPY_AVAILABLE:
+                    self._firing_rate_gpu[eg][bin_idx] += 1
+                # Host copy. In the NumPy fallback this *is* the compute array
+                # (aliased in __init__), so guard the GPU update above to avoid
+                # incrementing the same bin twice.
                 self._firing_rate[eg][bin_idx] += 1
 
         # ------ no-spike likelihood ------
@@ -293,15 +296,16 @@ class GPUClusterlessDecoder(base.Decoder):
             new_post = new_post / total
 
         elif self.p['algorithm'] == 'clusterless_classifier':
-            # Vectorised einsum replaces the nested Python loops.
-            # inner[k1, k, b] = sum_{b'} prev[k1, b'] * C[k1, k, b', b]
-            inner = xp.einsum(
-                'ij,ijkl->ikl',
+            # Vectorised form of the original nested state loops:
+            #   prior[k] = sum_{k1} D[k1, k] * (prev[k1] @ C[k1, k])
+            # With a=k1 (prev state), b=k (next state), m=prev bin, n=next bin:
+            #   prior[b, n] = sum_{a, m} D[a, b] * prev[a, m] * C[a, b, m, n]
+            prior = xp.einsum(
+                'ab,am,abmn->bn',
+                self._discrete_transition_gpu,
                 prev_post,
                 self._continuous_transition_gpu,
             )
-            # prior[k, b] = sum_{k1} D[k1, k] * inner[k1, k, b]
-            prior = xp.einsum('ij,ijl->jl', self._discrete_transition_gpu, inner)
             new_post = prior * self._likelihood_gpu[None, :]
             total = xp.nansum(new_post)
             new_post = new_post / total

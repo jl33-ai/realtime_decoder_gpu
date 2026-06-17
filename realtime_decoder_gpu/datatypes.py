@@ -2,7 +2,7 @@
 import struct
 from enum import IntEnum
 
-from realtime_decoder import messages
+from realtime_decoder_gpu import messages
 
 """Describes the type of external data (typically coming from data acquisition)
 that can be processed by the system"""

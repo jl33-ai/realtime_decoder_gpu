@@ -96,11 +96,11 @@ def random_walk(arm_coords, cm_per_bin, sigma):
 
     base_offset = arm_coords[0][1]*cm_per_bin
     arm_labels = np.zeros(arm_coords[-1][-1] + 1) * np.nan
-    bin_centers = np.arange(arm_labels.shape[0], dtype=np.float) * np.nan
+    bin_centers = np.arange(arm_labels.shape[0], dtype=float) * np.nan
     for arm_ind, (a, b) in enumerate(arm_coords):
         arm_labels[a:b+1] = arm_ind
 
-        dist_vec = np.arange(b - a + 1, dtype=np.float) * cm_per_bin
+        dist_vec = np.arange(b - a + 1, dtype=float) * cm_per_bin
         if arm_ind != 0:
             dist_vec += base_offset + cm_per_bin
         bin_centers[a:b+1] = dist_vec

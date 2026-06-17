@@ -9,7 +9,7 @@ from collections import OrderedDict
 from enum import IntEnum
 from typing import List
 
-from realtime_decoder import logging_base, messages
+from realtime_decoder_gpu import logging_base, messages
 
 """Contains objects relevant to reading and writing records in binary form"""
 

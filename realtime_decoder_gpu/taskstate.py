@@ -1,5 +1,5 @@
 import os
-from realtime_decoder import logging_base, utils
+from realtime_decoder_gpu import logging_base, utils
 
 """Contains objects for dealing with the task state"""
 

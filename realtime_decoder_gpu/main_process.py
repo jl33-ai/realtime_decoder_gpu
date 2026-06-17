@@ -392,7 +392,7 @@ class MainProcess(base.RealtimeProcess):
         if not isinstance(stim_decider, base.MessageHandler):
             raise TypeError(
                 f"Custom 'stim_decider' expected to be of type "
-                "realtime_decoder.base.MessageHandler, but got "
+                "realtime_decoder_gpu.base.MessageHandler, but got "
                 f"type {type(stim_decider)}")
 
         self._network_client = network_client

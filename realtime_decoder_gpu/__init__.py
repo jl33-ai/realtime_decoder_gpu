@@ -1,1 +1,1 @@
-from realtime_decoder.version import __version__
+from realtime_decoder_gpu.version import __version__
